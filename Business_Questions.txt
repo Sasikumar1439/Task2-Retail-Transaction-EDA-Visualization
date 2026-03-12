@@ -1,0 +1,232 @@
+create database Retail_Store_Sales;
+Use Retail_Store_Sales;
+show tables;
+SELECT  * from sales_data;
+
+# Top 5 products
+select category, sum(total_spent) as Total_revenue
+from sales_data
+group by category
+order by Total_revenue desc
+limit 5;
+
+output:
+Category        Total_Revenue
+Butchers	215465
+Electric Household Essentials	211566
+Beverages	204243.5
+Food	203120.5
+Furniture	201996
+
+# Monthly Revenue Trend
+SELECT 
+    transaction_date_year,
+    transaction_date_month,
+    SUM(total_spent) AS monthly_revenue
+FROM sales_data
+GROUP BY transaction_date_year, transaction_date_month
+ORDER BY transaction_date_year, transaction_date_month;
+
+output:
+year   month    Revenue
+2022	1	55191
+2022	2	45191
+2022	3	42480
+2022	4	41741.5
+2022	5	41907.5
+2022	6	44285.5
+2022	7	46758.5
+2022	8	42914.5
+2022	9	47104.5
+2022	10	39819
+2022	11	43990
+2022	12	40563
+2023	1	49193.5
+2023	2	40789.5
+2023	3	40728
+2023	4	40495.5
+2023	5	42134
+2023	6	43862
+2023	7	47669
+2023	8	39547
+2023	9	42533
+2023	10	39884.5
+2023	11	38291
+2023	12	44821.5
+2024	1	50160.5
+2024	2	38843.5
+2024	3	44783
+2024	4	47894.5
+2024	5	46283
+2024	6	46508
+2024	7	42314
+2024	8	45608
+2024	9	43426
+2024	10	44309
+2024	11	45671
+2024	12	50443
+2025	1	26689.5
+
+# Revenue by Category
+SELECT category,
+       SUM(total_spent) AS total_revenue
+FROM sales_data
+GROUP BY category
+ORDER BY total_revenue DESC;
+
+output:
+Category        Revenue
+Butchers	215465
+Electric Household Essentials	211566
+Beverages	204243.5
+Food	203120.5
+Furniture	201996
+Computers And Electric Accessories	199378.5
+Patisserie	191410
+Milk Products	187648
+
+
+# Average Customer Spending
+SELECT customer_id,
+       AVG(total_spent) AS avg_spending
+FROM sales_data
+GROUP BY customer_id
+ORDER BY avg_spending DESC;
+
+output:
+Customer Average_Spending
+Cust_03	134.91397849462365
+Cust_04	134.3649789029536
+Cust_23	132.317738791423
+Cust_02	131.50102459016392
+Cust_19	131.36447638603696
+Cust_08	131.36022514071294
+Cust_16	131.30873786407767
+Cust_21	130.85341365461846
+Cust_24	130.60036832412524
+Cust_10	130.31536926147706
+Cust_07	130.0244399185336
+Cust_22	128.9311377245509
+Cust_14	128.81921487603304
+Cust_05	128.5340073529412
+Cust_12	127.15863453815261
+Cust_20	127.00197238658777
+Cust_13	126.90636704119851
+Cust_06	126.44698544698545
+Cust_25	125.79621848739495
+Cust_17	125.51950718685832
+Cust_11	125.3479125248509
+Cust_15	125.27071290944123
+Cust_18	123.5749506903353
+Cust_09	122.57610789980733
+Cust_01	120.34714003944774
+
+
+
+# Month-over-Month Growth
+SELECT 
+    transaction_date_year,
+    transaction_date_month,
+    monthly_revenue,
+    (monthly_revenue - LAG(monthly_revenue) 
+        OVER (ORDER BY transaction_date_year, transaction_date_month)
+    ) AS revenue_growth
+FROM (
+    SELECT 
+        transaction_date_year,
+        transaction_date_month,
+        SUM(total_spent) AS monthly_revenue
+    FROM sales_data
+    GROUP BY transaction_date_year, transaction_date_month
+) t
+ORDER BY transaction_date_year, transaction_date_month;
+
+output:
+
+Year   month    Monthly  Revenue
+                Revenue  Growth
+2022	1	55191	
+2022	2	45191	-10000
+2022	3	42480	-2711
+2022	4	41741.5	-738.5
+2022	5	41907.5	166
+2022	6	44285.5	2378
+2022	7	46758.5	2473
+2022	8	42914.5	-3844
+2022	9	47104.5	4190
+2022	10	39819	-7285.5
+2022	11	43990	4171
+2022	12	40563	-3427
+2023	1	49193.5	8630.5
+2023	2	40789.5	-8404
+2023	3	40728	-61.5
+2023	4	40495.5	-232.5
+2023	5	42134	1638.5
+2023	6	43862	1728
+2023	7	47669	3807
+2023	8	39547	-8122
+2023	9	42533	2986
+2023	10	39884.5	-2648.5
+2023	11	38291	-1593.5
+2023	12	44821.5	6530.5
+2024	1	50160.5	5339
+2024	2	38843.5	-11317
+2024	3	44783	5939.5
+2024	4	47894.5	3111.5
+2024	5	46283	-1611.5
+2024	6	46508	225
+2024	7	42314	-4194
+2024	8	45608	3294
+2024	9	43426	-2182
+2024	10	44309	883
+2024	11	45671	1362
+2024	12	50443	4772
+2025	1	26689.5	-23753.5
+
+# Top performing Location 
+SELECT location,
+       SUM(total_spent) AS total_revenue
+FROM sales_data
+GROUP BY location
+ORDER BY total_revenue DESC
+LIMIT 1;
+
+output:
+location Total_spent
+Online	821037
+
+# Repeat Customers
+SELECT customer_id,
+       COUNT(transaction_id) AS order_count
+FROM sales_data
+GROUP BY customer_id
+HAVING COUNT(transaction_id) > 1;
+
+output:
+Customer Repeated
+Id       Time 
+Cust_09	519
+Cust_22	501
+Cust_02	488
+Cust_06	481
+Cust_05	544
+Cust_07	491
+Cust_21	498
+Cust_23	513
+Cust_25	476
+Cust_14	484
+Cust_15	519
+Cust_17	487
+Cust_01	507
+Cust_10	501
+Cust_04	474
+Cust_13	534
+Cust_18	507
+Cust_08	533
+Cust_20	507
+Cust_12	498
+Cust_11	503
+Cust_19	487
+Cust_16	515
+Cust_24	543
+Cust_03	465
